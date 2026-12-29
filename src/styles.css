@@ -150,10 +150,10 @@ button.main-button:hover {
 input,
 textarea {
   width: 100%;
-  min-height: 48px;
+  min-height: 44px;
   border: 2px solid var(--muted);
   border-radius: 8px;
-  padding: 10px 12px;
+  padding: 7px 12px;
   background: var(--night);
   color: var(--snow);
   font: inherit;
@@ -195,9 +195,22 @@ textarea:focus {
 
 /* Write */
 
+.write {
+  padding: 12px 16px 44px;
+}
+
+.write h1 {
+  font-size: 24px;
+}
+
+/* The card shrinks to whatever height the form leaves, so the page never scrolls. */
 .preview {
-  margin: 4px 0 12px;
-  font-size: min((100vw - 32px) / 12.6, 18px);
+  margin: 0 0 6px;
+  font-size: clamp(
+    9px,
+    min((100vw - 32px) / 12.6, (100dvh - 358px) / (var(--rows) * 1.15)),
+    17px
+  );
   text-align: left;
 }
 
@@ -231,8 +244,14 @@ form {
   text-align: left;
 }
 
+.names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
 form label {
-  margin-bottom: 4px;
+  display: block;
 }
 
 .label-row {
@@ -246,23 +265,59 @@ form label {
 
 form input,
 form textarea {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .error {
-  margin: -6px 0 12px;
+  margin: -4px 0 8px;
   color: var(--paper);
 }
 
 form .main-button {
-  margin-top: 8px;
+  margin-top: 4px;
+}
+
+@media (min-height: 740px) {
+  form textarea {
+    min-height: 96px;
+  }
+}
+
+/* Card beside the form when there is width to spare. */
+@media (min-width: 760px) {
+  .write {
+    max-width: 800px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 400px);
+    align-content: center;
+    column-gap: 56px;
+    row-gap: 20px;
+  }
+
+  .write h1 {
+    grid-column: 1 / -1;
+    font-size: 32px;
+  }
+
+  form textarea {
+    min-height: 148px;
+  }
+
+  .preview {
+    margin: 0;
+    font-size: clamp(9px, (100dvh - 160px) / (var(--rows) * 1.15), 20px);
+  }
 }
 
 /* Sealed */
 
+.sealed {
+  padding: 16px 16px 44px;
+}
+
 .drop {
-  margin: 32px 0 28px;
-  font-size: min((100vw - 32px) / 15, 22px);
+  margin: 16px 0 12px;
+  font-size: clamp(12px, min((100vw - 32px) / 15, (100dvh - 380px) / 9.2), 22px);
   text-align: left;
 }
 
@@ -276,11 +331,16 @@ form .main-button {
   }
 }
 
-.link {
-  margin-bottom: 12px;
+.message {
+  margin-bottom: 10px;
   font-family: var(--mono);
   font-size: 16px;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.main-button:disabled {
+  opacity: 0.6;
+  cursor: inherit;
 }
 
 .sealed .main-button {
@@ -288,7 +348,7 @@ form .main-button {
 }
 
 .small {
-  margin-top: 12px;
+  margin-top: 8px;
   color: var(--muted);
   font-size: 18px;
 }
@@ -297,7 +357,6 @@ form .main-button {
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: 8px;
 }
 
 /* Lost */

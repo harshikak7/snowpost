@@ -4,10 +4,12 @@ import { LIMITS } from './link.js'
 import { drawCard, makeCard } from './scene.js'
 
 const MISSING = {
-  to: 'Add a name so they know it is theirs.',
+  to: 'Add their name.',
+  from: 'Add your name.',
   note: 'Write a few words first.',
-  from: 'Add your name so they know who sent it.',
 }
+
+const CAT_ROWS = 2
 
 /** Peeks over the card while you type, and ducks when you stop. */
 function SnowCat({ typing }) {
@@ -74,30 +76,39 @@ export default function Write({ replyTo, onSeal }) {
       note: draft.note.trim() || 'Your note shows up here.',
       from: draft.from.trim() || '...',
     },
-    6,
+    4,
   )
   const blank = Object.keys(LIMITS).filter((name) => !draft[name].trim())
 
   return (
     <main className="write">
       <h1>Send a letter through the snow</h1>
-      <div className={`preview ${blank.map((name) => `no-${name}`).join(' ')}`}>
+      <div
+        className={`preview ${blank.map((name) => `no-${name}`).join(' ')}`}
+        style={{ '--rows': preview.height + CAT_ROWS }}
+      >
         <SnowCat typing={typing} />
         <Art rows={drawCard(preview)} />
       </div>
       <form ref={formRef} onSubmit={submit} noValidate>
-        <label htmlFor="to">Who is it for?</label>
-        <input {...field('to')} />
-        {error('to')}
+        <div className="names">
+          <div>
+            <label htmlFor="to">Who is it for?</label>
+            <input {...field('to')} />
+            {error('to')}
+          </div>
+          <div>
+            <label htmlFor="from">Your name</label>
+            <input {...field('from')} />
+            {error('from')}
+          </div>
+        </div>
         <div className="label-row">
           <label htmlFor="note">Your note</label>
           <span>{draft.note.length}/{LIMITS.note}</span>
         </div>
-        <textarea rows={3} {...field('note')} />
+        <textarea rows={2} {...field('note')} />
         {error('note')}
-        <label htmlFor="from">Your name</label>
-        <input {...field('from')} />
-        {error('from')}
         <button className="main-button">Seal my letter</button>
       </form>
     </main>
