@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Art from './Art.jsx'
-import { letterUrl, sealLetter, shareMessage } from './link.js'
+import { letterUrl, shareMessage } from './link.js'
 import { prefersStill } from './motion.js'
 import { drawScene, makeCard, SNOW_CELLS } from './scene.js'
 import { puff } from './Snow.jsx'
@@ -15,24 +15,13 @@ const DRIFT = new Set(
 export default function Sealed({ letter, onAgain }) {
   const card = useMemo(() => makeCard(letter), [letter])
   const [landed, setLanded] = useState(prefersStill)
-  const [code, setCode] = useState(null) // null until the link is ready
   const [copied, setCopied] = useState(false)
   const headingRef = useRef(null)
   const artRef = useRef(null)
   const messageRef = useRef(null)
-  const message = code && shareMessage(letter, code)
+  const message = shareMessage(letter)
 
   useEffect(() => headingRef.current.focus({ preventScroll: true }), [])
-
-  // The link is made ahead of the tap: phones only open the share sheet when it is
-  // asked for right away.
-  useEffect(() => {
-    let current = true
-    sealLetter(letter).then((next) => current && setCode(next))
-    return () => {
-      current = false
-    }
-  }, [letter])
 
   function land() {
     setLanded(true)
@@ -74,15 +63,15 @@ export default function Sealed({ letter, onAgain }) {
         aria-label="Message to share"
         readOnly
         rows={5}
-        value={message ?? 'Getting your link...'}
+        value={message}
         onFocus={(event) => event.target.select()}
       />
-      <button className="main-button" onClick={share} disabled={!code}>
+      <button className="main-button" onClick={share}>
         <span aria-live="polite">{copied ? 'Copied, now paste it anywhere' : 'Share letter'}</span>
       </button>
       <p className="small">Anyone with the link can read the note.</p>
       <div className="links">
-        {code && <a href={letterUrl(code)} target="_blank" rel="noopener">Open it yourself</a>}
+        <a href={letterUrl(letter)} target="_blank" rel="noopener">Open it yourself</a>
         <button onClick={onAgain}>Write another</button>
       </div>
     </main>

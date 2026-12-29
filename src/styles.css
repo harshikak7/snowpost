@@ -338,11 +338,6 @@ form .main-button {
   line-height: 1.25;
 }
 
-.main-button:disabled {
-  opacity: 0.6;
-  cursor: inherit;
-}
-
 .sealed .main-button {
   width: 100%;
 }

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Envelope from './Envelope.jsx'
 import Sealed from './Sealed.jsx'
 import Snow from './Snow.jsx'
 import Write from './Write.jsx'
-import { findLetter } from './link.js'
+import { decodeLetter } from './link.js'
 
 const readCode = () => location.hash.slice(1)
 
@@ -11,22 +11,7 @@ export default function App() {
   const [code, setCode] = useState(readCode)
   const [sealed, setSealed] = useState(null)
   const [replyTo, setReplyTo] = useState('')
-  // What the code in the link led to: { code, letter } or { code, failed: true }.
-  const [found, setFound] = useState(null)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    if (!code) return
-    let current = true
-    setFound(null)
-    findLetter(code).then(
-      (letter) => current && setFound({ code, letter }),
-      () => current && setFound({ code, failed: true }),
-    )
-    return () => {
-      current = false
-    }
-  }, [code, attempt])
+  const letter = useMemo(() => (code ? decodeLetter(code) : null), [code])
 
   useEffect(() => {
     function onNavigate() {
@@ -52,24 +37,8 @@ export default function App() {
   }
 
   let screen
-  if (code && found?.code !== code) {
-    screen = (
-      <main className="lost">
-        <p role="status">Looking for your letter...</p>
-      </main>
-    )
-  } else if (code && found.failed) {
-    screen = (
-      <main className="lost">
-        <h1>The snow is too thick right now</h1>
-        <p>Your letter could not be reached. Check your connection and try again.</p>
-        <button className="main-button" onClick={() => setAttempt(attempt + 1)}>Try again</button>
-      </main>
-    )
-  } else if (code && found.letter) {
-    screen = (
-      <Envelope key={code} letter={found.letter} onReply={() => write(found.letter.from)} />
-    )
+  if (letter) {
+    screen = <Envelope key={code} letter={letter} onReply={() => write(letter.from)} />
   } else if (code) {
     screen = (
       <main className="lost">
